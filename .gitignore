@@ -1,0 +1,7 @@
+node_modules/
+dist/
+data/
+*.tmp
+*.mmtmp
+.DS_Store
+coverage/
