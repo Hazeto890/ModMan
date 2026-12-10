@@ -8,11 +8,14 @@
 6. **Paths are untrusted.** Always go through `normalizeRel` / `resolveInside`.
 7. **No silent restores over user edits.** Drift raises `DriftError` unless the caller opts in.
 
+8. **Engine stays game-agnostic.** Anything game-specific is data in a `GameAdapter` (packages/games).
+9. **Archives are untrusted.** Extract to a scratch folder, then `detectRoot` + `addMod` validate paths and reject symlinks.
+
 ## state.json (schemaVersion 1)
 
 | field | meaning |
 |---|---|
-| `mods[id]` | name, version, `enabled`, `priority` (higher wins), `files[] {path, hash, size}`, `source` |
+| `mods[id]` | name, version, `enabled`, `priority` (higher wins), `files[] {path, hash, size}`, `requires[]` (framework ids), `source` |
 | `originals[key]` | what was at a path before any mod: `existed`, `hash` (backup is `backups/<hash>`) |
 | `deployed[key]` | what the manager believes is on disk: `owner` mod id + `hash` |
 | `createdDirs[]` | directories the manager created (the only ones it may prune) |

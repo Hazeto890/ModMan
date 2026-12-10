@@ -19,6 +19,8 @@ export interface ModRecord {
   /** Higher wins a conflict. */
   priority: number;
   files: ModFileEntry[];
+  /** Framework ids this mod needs (see GameAdapter.frameworks). */
+  requires?: string[];
   source?: { site: string; modId: string; fileId?: string };
 }
 

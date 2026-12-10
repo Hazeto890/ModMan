@@ -15,17 +15,18 @@ export interface AddModInput {
   version?: string;
   enabled?: boolean;
   priority?: number;
+  requires?: string[];
   source?: ModRecord['source'];
 }
 
 const ID_RE = /^[a-z0-9][a-z0-9._-]*$/i;
 
-async function walk(dir: string, base = dir): Promise<string[]> {
+export async function listFiles(dir: string, base = dir): Promise<string[]> {
   const out: string[] = [];
   for (const e of await fs.readdir(dir, { withFileTypes: true })) {
     const full = path.join(dir, e.name);
     if (e.isSymbolicLink()) throw new Error(`Symlinks are not allowed in mods: ${full}`);
-    if (e.isDirectory()) out.push(...(await walk(full, base)));
+    if (e.isDirectory()) out.push(...(await listFiles(full, base)));
     else if (e.isFile()) out.push(path.relative(base, full));
   }
   return out;
@@ -37,7 +38,7 @@ export async function addMod(ctx: Context, input: AddModInput): Promise<ModRecor
   const state = await loadState(ctx);
   if (state.mods[input.id]) throw new Error(`Mod already exists: ${input.id}`);
 
-  const rels = await walk(input.sourceDir);
+  const rels = await listFiles(input.sourceDir);
   if (!rels.length) throw new Error('Mod contains no files');
 
   const seen = new Set<string>();
@@ -67,6 +68,7 @@ export async function addMod(ctx: Context, input: AddModInput): Promise<ModRecor
     enabled: input.enabled ?? false,
     priority: input.priority ?? maxPriority + 1,
     files,
+    requires: input.requires,
     source: input.source,
   };
   state.mods[mod.id] = mod;

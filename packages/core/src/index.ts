@@ -7,3 +7,8 @@ export * from './planner.js';
 export * from './verify.js';
 export * from './deploy.js';
 export * from './library.js';
+export * from './adapter.js';
+export * from './root.js';
+export * from './requirements.js';
+export * from './extract.js';
+export * from './install.js';
