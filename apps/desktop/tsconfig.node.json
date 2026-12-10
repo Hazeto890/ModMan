@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@modmanager/core": ["../../packages/core/src/index.ts"],
+      "@modmanager/games": ["../../packages/games/src/index.ts"]
+    }
+  },
+  "include": ["src/main", "src/preload", "src/shared", "test", "vitest.config.ts"]
+}

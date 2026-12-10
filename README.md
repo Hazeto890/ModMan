@@ -5,9 +5,28 @@ change is journaled, every replaced original file is backed up, and everything c
 
 Status: early. Implemented and tested: the `core` engine (install / deploy / backup / recovery / archive
 extraction / root detection / framework requirements) and the Cyberpunk 2077 adapter with Steam, GOG and
-Epic detection. Source integrations (Nexus, GameBanana, MixMods) and the Electron UI come next.
+Epic detection. The Electron UI (setup, add/toggle/reorder/remove mods, verify, restore vanilla) is in `apps/desktop`.
+Source integrations (Nexus, GameBanana, MixMods) and the embedded browser come next.
 
 Archives: zip and 7z. RAR is not supported yet (clear error is shown).
+
+## Run the app (Windows / macOS / Linux)
+
+Requires [Node.js 20+](https://nodejs.org) and git (or use GitHub's "Download ZIP").
+
+```
+git clone https://github.com/<you>/<repo>.git
+cd <repo>
+npm install
+npm run desktop
+```
+
+`npm run desktop` builds everything and opens the app. Pick your game folder (auto-detected from Steam/GOG/Epic),
+drag mod archives onto the window, and tick/untick mods. All manager files (downloads, library, backups, state,
+browser cache) live in `<repo>/data/` and nothing is written to `%AppData%`.
+
+Testing safely: use **Verify** to compare the game folder with what was deployed, and **Restore vanilla** to undo
+everything. Steam's "Verify integrity of game files" also restores originals; the manager will flag the difference.
 
 ## Layout
 
@@ -17,7 +36,7 @@ packages/
   games/     game adapters (data) + store detection; Cyberpunk 2077 included
   sources/   (planned) Nexus / GameBanana / MixMods
 apps/
-  desktop/   (planned) Electron + React shell, embedded browser + adblock
+  desktop/   Electron + React shell (embedded browser + adblock planned). Logic lives in src/main/service.ts
 ```
 
 ## Portable data folder
