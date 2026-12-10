@@ -1,0 +1,68 @@
+name: Build desktop app
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write # needed to attach the zip to a GitHub Release
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install
+        run: npm install
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+
+      - name: Build
+        run: npm run build
+
+      - name: Package (portable folder)
+        run: npm run pack --workspace @modmanager/desktop
+
+      - name: Zip
+        shell: pwsh
+        run: |
+          Rename-Item apps/desktop/release/win-unpacked ModManager
+          Compress-Archive -Path apps/desktop/release/ModManager -DestinationPath ModManager-win-x64.zip
+          Get-Item ModManager-win-x64.zip | Select-Object Name, Length
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ModManager-win-x64
+          path: ModManager-win-x64.zip
+          if-no-files-found: error
+
+      - name: Smoke test the packaged app
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'smoke.txt'
+          $env:MM_SMOKE = '1'
+          $env:MM_SMOKE_OUT = $out
+          $env:MM_DATA_DIR = Join-Path $env:RUNNER_TEMP 'mmdata'
+          $p = Start-Process -FilePath 'apps/desktop/release/ModManager/ModManager.exe' -ArgumentList '--disable-gpu' -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'App did not finish its smoke test in 90s' }
+          if (-not (Test-Path $out)) { throw 'Smoke test produced no report' }
+          Get-Content $out
+          $text = Get-Content $out -Raw
+          if ($text -notmatch 'SMOKE-EXTRACT hi') { throw 'Bundled 7-Zip failed inside the packaged app' }
+          if ($text -notmatch '"rootChildren":1') { throw 'UI did not render' }
+
+      - name: Attach to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ModManager-win-x64.zip
+          generate_release_notes: true

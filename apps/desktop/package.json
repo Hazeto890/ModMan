@@ -12,23 +12,28 @@
     "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.renderer.json",
     "test": "vitest run",
     "start": "electron .",
-    "smoke": "electron . --no-sandbox"
+    "smoke": "electron . --no-sandbox",
+    "pack": "electron-builder --config electron-builder.yml --dir"
   },
   "dependencies": {
-    "@modmanager/core": "*",
-    "@modmanager/games": "*"
+    "7zip-bin": "^5.2.0"
   },
   "devDependencies": {
+    "@modmanager/core": "*",
+    "@modmanager/games": "*",
     "@types/node": "^20.14.0",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.0",
-    "electron": "^33.0.0",
+    "electron": "33.4.11",
+    "electron-builder": "^25.1.8",
     "esbuild": "^0.24.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "typescript": "^5.6.0",
     "vite": "^5.4.0",
     "vitest": "^2.1.0"
-  }
+  },
+  "description": "Portable mod manager",
+  "author": "Mod Manager contributors"
 }

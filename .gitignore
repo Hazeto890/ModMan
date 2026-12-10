@@ -5,3 +5,4 @@ data/
 *.mmtmp
 .DS_Store
 coverage/
+release/

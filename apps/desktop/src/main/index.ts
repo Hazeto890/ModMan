@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { extractArchive } from '@modmanager/core';
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import { METHODS, type Envelope } from '../shared/types.js';
 import { ManagerService, serializeError } from './service.js';
@@ -110,11 +111,27 @@ async function start() {
       const games = await window.api.listGames();
       return JSON.stringify({ rootChildren: document.getElementById('root').children.length, title: document.title, games, text: document.body.innerText.slice(0, 200) });
     })()`);
-    console.log('SMOKE ' + out);
+    // Also prove the bundled 7-Zip works from inside the packaged app (tiny stored zip: hello.txt = "hi").
+    const fs = await import('node:fs/promises');
+    const os = await import('node:os');
+    const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'mm-smoke-'));
+    let extract = 'fail';
+    try {
+      await fs.writeFile(path.join(tmp, 't.zip'), Buffer.from('UEsDBBQAAAAAAAAAIQCsKpPYAgAAAAIAAAAJAAAAaGVsbG8udHh0aGlQSwECFAAUAAAAAAAAACEArCqT2AIAAAACAAAACQAAAAAAAAAAAAAAAAAAAAAAaGVsbG8udHh0UEsFBgAAAAABAAEANwAAACkAAAAAAA==', 'base64'));
+      await extractArchive(path.join(tmp, 't.zip'), path.join(tmp, 'out'));
+      extract = await fs.readFile(path.join(tmp, 'out', 'hello.txt'), 'utf8');
+    } catch (e) {
+      extract = 'fail: ' + (e as Error).message;
+    }
+    const report = ['SMOKE-EXTRACT ' + extract, 'SMOKE ' + out];
+    report.forEach((l) => console.log(l));
+    // GUI executables on Windows have no console, so CI reads the report from a file instead.
+    if (process.env.MM_SMOKE_OUT) fs.writeFile(process.env.MM_SMOKE_OUT, report.join('\n')).catch(() => undefined);
     if (process.env.MM_SHOT) {
       const img = await win.webContents.capturePage();
       (await import('node:fs')).writeFileSync(process.env.MM_SHOT, img.toPNG());
     }
+    await new Promise((r) => setTimeout(r, 300));
     app.exit(0);
   }
 }

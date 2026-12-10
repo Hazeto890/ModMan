@@ -1,0 +1,18 @@
+appId: com.modmanager.app
+productName: Mod Manager
+executableName: ModManager
+directories:
+  output: release
+files:
+  - dist/**
+  - package.json
+asar: true
+# The bundled 7-Zip binary must be a real file on disk to be executed.
+asarUnpack:
+  - node_modules/7zip-bin/**
+npmRebuild: false
+win:
+  target:
+    - target: dir
+      arch: [x64]
+  signAndEditExecutable: false
